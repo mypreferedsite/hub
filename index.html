@@ -24,8 +24,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 function render(){var q=document.getElementById("q").value.toLowerCase(),g=document.getElementById("g"),now=Date.now(),n=0,h="";
   items.forEach(function(it){if(q&&(it.name+" "+(it.repo_name||"")+" "+it.description).toLowerCase().indexOf(q)<0)return;n++;
     var isNew=now-new Date(it.created).getTime()<14*864e5;
-    var also="";(it.also||[]).forEach(function(x){also+='<a href="'+esc(x.url)+'">'+esc(x.name)+'</a>';});
-    h+='<div class="card"><a class="t" href="'+esc(it.url)+'"><strong>'+esc(it.name)+(isNew?'<span class="new">new</span>':'')+'</strong><span>'+esc(it.description||"No description")+'</span></a>'+(also?'<div class="also">Also: '+also+'</div>':'')+'<span class="meta">Updated '+fmt(it.pushed)+'</span></div>';});
+    var also="";(it.also||[]).forEach(function(x){also+='<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name)+'</a>';});
+    h+='<div class="card"><a class="t" href="'+esc(it.url)+'" target="_blank" rel="noopener"><strong>'+esc(it.name)+(isNew?'<span class="new">new</span>':'')+'</strong><span>'+esc(it.description||"No description")+'</span></a>'+(also?'<div class="also">Also: '+also+'</div>':'')+'<span class="meta">Updated '+fmt(it.pushed)+'</span></div>';});
   g.innerHTML=h;document.getElementById("msg").textContent=n?n+" page"+(n>1?"s":""):(items.length?"No match.":"No pages found. Enable GitHub Pages in a repository and it will appear here.");}
 function live(){ // fallback: ask GitHub directly (public repositories, 60 requests per hour per visitor)
   if(!owner)return Promise.reject("owner unknown");
