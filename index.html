@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Pages</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--acc:#14284b}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--acc:#7fb0e0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header,main{max-width:960px;margin:0 auto;padding:0 16px}header{padding-top:28px}h1{margin:0}header p{color:var(--mut);margin:4px 0 14px}
+input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:16px 0 30px}
+div.card{display:block;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:14px;color:inherit;text-decoration:none}
+div.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.18)}.card a.t{color:inherit;text-decoration:none}.card a.t:hover{text-decoration:underline}.card strong{display:block;word-break:break-word}.also{margin-top:6px;font-size:.82rem}.also a{color:var(--acc);margin-right:10px}.card span{color:var(--mut);font-size:.88rem}
+.card .new{display:inline-block;background:#2e8b57;color:#fff;font-size:.7rem;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.meta{display:block;margin-top:6px;font-size:.78rem;color:var(--mut)}#msg{color:var(--mut);margin:14px 0}</style></head>
+<body><header><h1 id="t">My Pages</h1><p id="sub">Pick a page. New repositories appear automatically.</p><input id="q" type="search" placeholder="Search pages..." autofocus></header>
+<main><div id="msg">Loading...</div><div class="grid" id="g"></div></main>
+<script>
+// The owner is read from the address (OWNER.github.io/HUB/). If you open the file locally, set it here:
+var OWNER_FALLBACK="";
+var host=location.hostname,owner=host.endsWith(".github.io")?host.split(".")[0]:OWNER_FALLBACK;
+var hub=host.endsWith(".github.io")?location.pathname.split("/")[1]||"":"";
+var items=[];
+function fmt(d){return new Date(d).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function render(){var q=document.getElementById("q").value.toLowerCase(),g=document.getElementById("g"),now=Date.now(),n=0,h="";
+  items.forEach(function(it){if(q&&(it.name+" "+(it.repo_name||"")+" "+it.description).toLowerCase().indexOf(q)<0)return;n++;
+    var isNew=now-new Date(it.created).getTime()<14*864e5;
+    var also="";(it.also||[]).forEach(function(x){also+='<a href="'+esc(x.url)+'">'+esc(x.name)+'</a>';});
+    h+='<div class="card"><a class="t" href="'+esc(it.url)+'"><strong>'+esc(it.name)+(isNew?'<span class="new">new</span>':'')+'</strong><span>'+esc(it.description||"No description")+'</span></a>'+(also?'<div class="also">Also: '+also+'</div>':'')+'<span class="meta">Updated '+fmt(it.pushed)+'</span></div>';});
+  g.innerHTML=h;document.getElementById("msg").textContent=n?n+" page"+(n>1?"s":""):(items.length?"No match.":"No pages found. Enable GitHub Pages in a repository and it will appear here.");}
+function live(){ // fallback: ask GitHub directly (public repositories, 60 requests per hour per visitor)
+  if(!owner)return Promise.reject("owner unknown");
+  return fetch("https://api.github.com/users/"+owner+"/repos?per_page=100&sort=created").then(function(r){if(!r.ok)throw r.status;return r.json();}).then(function(rs){
+    return rs.filter(function(r){return r.has_pages&&!r.archived&&!r.fork&&r.name!==hub;}).map(function(r){
+      return {name:r.name,description:r.description||"",url:"https://"+owner+".github.io/"+(r.name.toLowerCase()===owner.toLowerCase()+".github.io"?"":r.name+"/"),created:r.created_at,pushed:r.pushed_at};});});}
+function load(){
+  fetch("repos.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return [];}).then(function(saved){
+    items=saved;items.sort(function(a,b){return new Date(b.pushed)-new Date(a.pushed);});render();
+    // also check live, so a repository created minutes ago shows up before the next scheduled scan
+    live().then(function(l){var have={};items.forEach(function(i){have[i.repo_name||i.name]=1;});l.forEach(function(i){if(!have[i.name])items.push(i);});
+      items.sort(function(a,b){return new Date(b.pushed)-new Date(a.pushed);});render();}).catch(function(){render();});});}
+document.getElementById("q").addEventListener("input",render);
+if(owner)document.getElementById("t").textContent=owner+"'s Pages";
+load();
+</script></body></html>
