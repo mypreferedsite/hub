@@ -10,6 +10,16 @@
     "pushed": "2026-11-30T10:41:41Z"
   },
   {
+    "name": "math_plotter",
+    "repo_name": "math_plotter",
+    "description": "",
+    "url": "https://mypreferedsite.github.io/math_plotter/",
+    "also": [],
+    "repo": "https://github.com/mypreferedsite/math_plotter",
+    "created": "2026-12-02T08:10:51Z",
+    "pushed": "2026-12-02T08:54:22Z"
+  },
+  {
     "name": "Medical-Presentations",
     "repo_name": "Medical-Presentations",
     "description": "Powerpoint medical presentations",
@@ -52,7 +62,7 @@
     ],
     "repo": "https://github.com/mypreferedsite/price-tracker",
     "created": "2026-10-19T14:31:57Z",
-    "pushed": "2026-12-01T05:58:09Z"
+    "pushed": "2026-12-02T01:38:38Z"
   },
   {
     "name": "statistical_calculators",
